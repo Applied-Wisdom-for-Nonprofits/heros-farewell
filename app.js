@@ -108,13 +108,22 @@
       .join("");
 
     const visuals = (chapter.visuals || [])
-      .map(
-        (visual) => `
+      .map((visual) => {
+        // Every diagram PNG needs a -1000.webp and a -1536.webp beside it.
+        const webp = visual.src.replace(/\.png$/, "");
+        return `
         <figure class="chapter-visual">
-          <img src="${visual.src}" alt="${visual.alt}" loading="lazy" />
+          <picture>
+            <source
+              type="image/webp"
+              srcset="${webp}-1000.webp 1000w, ${webp}-1536.webp 1536w"
+              sizes="(max-width: 680px) calc(100vw - 4rem), (max-width: 920px) min(704px, 84vw), min(704px, calc(84vw - 17rem))"
+            />
+            <img src="${visual.src}" alt="${visual.alt}" width="1536" height="1024" loading="lazy" />
+          </picture>
           <figcaption>${visual.caption}</figcaption>
-        </figure>`
-      )
+        </figure>`;
+      })
       .join("");
 
     const concepts = chapter.concepts
